@@ -16,4 +16,3 @@ venv/
 # Simulation outputs
 outputs/
 runs/
-*.gif
