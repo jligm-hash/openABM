@@ -627,6 +627,22 @@ tr:last-child td { border-bottom: 0; }
 
 hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
 
+/* ---------- Checklists ---------- */
+
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { position: relative; padding-left: 27px; }
+.checklist li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-elevated);
+}
+
 /* ---------- Demo media ---------- */
 
 .demo-grid {

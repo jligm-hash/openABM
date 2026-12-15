@@ -16,7 +16,7 @@
     if (btn) {
       var current = root.getAttribute("data-theme");
       btn.setAttribute("aria-label", current === "dark" ? "Switch to light theme" : "Switch to dark theme");
-      btn.textContent = current === "dark" ? "☀" : "◐";
+      btn.textContent = "Theme";
     }
   }
 
