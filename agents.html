@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For AI agents — openABM</title>
+<meta name="description" content="How AI agents should discover, load, and apply the openABM skills and design documents.">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="openABM home">
+      <svg viewBox="0 0 32 32" role="img" aria-hidden="true">
+        <circle cx="16" cy="16" r="3.2" fill="currentColor" opacity=".9"/>
+        <circle cx="8" cy="10" r="2.4" fill="var(--accent)"/>
+        <circle cx="24" cy="9" r="2.4" fill="var(--accent)"/>
+        <circle cx="6" cy="21" r="2.2" fill="var(--coral)"/>
+        <circle cx="25" cy="22" r="2.2" fill="var(--coral)"/>
+        <circle cx="16" cy="26" r="2" fill="var(--accent)"/>
+      </svg>
+      <span>open<strong>ABM</strong></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="tutorial.html">Tutorial</a>
+      <a href="agents.html" aria-current="page">For AI agents</a>
+      <a href="references.html">References</a>
+      <a class="nav-github" href="https://github.com/jligm-hash/openABM">GitHub ↗</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container doc-layout">
+    <nav class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#model">How to read this repo</a></li>
+        <li><a href="#discover">Discovery files</a></li>
+        <li><a href="#load">Load a skill</a></li>
+        <li><a href="#flow">Decision flow</a></li>
+        <li><a href="#context">Context block</a></li>
+        <li><a href="#prompts">Prompt templates</a></li>
+        <li><a href="#guardrails">Guardrails</a></li>
+        <li><a href="#verify">Verification</a></li>
+      </ol>
+    </nav>
+
+    <article class="doc-content">
+      <h1>Guide for AI agents</h1>
+      <p class="subtitle">
+        openABM is designed so an agent can pick up the right skill at the right moment, follow the
+        same specifications a human would, and check its output against explicit invariants.
+      </p>
+      <div class="meta-row">
+        <span class="pill">Machine-readable</span>
+        <span class="pill">Composable skills</span>
+        <span class="pill pill-coral">Explicit guardrails</span>
+      </div>
+
+      <h2 id="model">How to read this repository</h2>
+      <p>
+        There are two layers, and they serve different purposes:
+      </p>
+      <ul>
+        <li><strong>Skills</strong> (<code>skills/*/SKILL.md</code>) are procedural knowledge. Load one when the user's task matches its <code>description</code>.</li>
+        <li><strong>Docs</strong> (<code>docs/*.md</code>, <code>docs/math/*.md</code>) are the specification. Use them as the source of truth for rules, parameters, and outputs.</li>
+      </ul>
+      <p>
+        Do not treat a skill as a substitute for the docs. A skill tells you <em>how to approach</em>
+        a phase; the docs tell you <em>what the model is</em>.
+      </p>
+
+      <h2 id="discover">Discovery files</h2>
+      <p>
+        Prefer these entry points before crawling the whole repository:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://github.com/jligm-hash/openABM/blob/main/llms.txt"><code>llms.txt</code></a></td><td>Compact map of pages, skills, and docs</td></tr>
+            <tr><td><a href="https://github.com/jligm-hash/openABM/blob/main/skills/manifest.json"><code>skills/manifest.json</code></a></td><td>Skill names, descriptions, and paths</td></tr>
+            <tr><td><a href="https://github.com/jligm-hash/openABM/blob/main/skills/README.md"><code>skills/README.md</code></a></td><td>How the skills compose</td></tr>
+            <tr><td><a href="https://github.com/jligm-hash/openABM/blob/main/docs/README.md"><code>docs/README.md</code></a></td><td>Documentation reading order and scope</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="load">Load a skill</h2>
+      <p>
+        A skill is a folder containing <code>SKILL.md</code>. To install it for Claude Code:
+      </p>
+      <pre><code>mkdir -p /path/to/project/.claude/skills
+cp -R skills/tumor-abm-architect /path/to/project/.claude/skills/</code></pre>
+      <p>
+        The front matter is the contract:
+      </p>
+      <pre><code>---
+name: tumor-abm-architect
+description: Design the structure of a tumor growth agent-based model.
+allowed-tools: [Read, Grep, Glob, Write, Edit, Bash]
+disable-model-invocation: false
+---</code></pre>
+      <p>
+        Load at most the skills that match the current phase. If a task spans phases, load them in
+        the order shown in the decision flow below.
+      </p>
+
+      <h2 id="flow">Decision flow</h2>
+      <ol class="flow">
+        <li><strong>Clarify the goal.</strong> Restate the biological or computational question, the baseline, and the outcome metric. If any is missing, ask before running anything.</li>
+        <li><strong>Identify the phase.</strong> Design · run · inspect · calibrate. Do not mix phases in one step.</li>
+        <li><strong>Load the matching skill.</strong> <code>architect</code> and <code>rule-designer</code> for design; <code>experiment-designer</code> and <code>parameter-sweeper</code> for runs; <code>visualizer</code>, <code>gif-visualizer</code>, <code>summary-analyzer</code>, and <code>visualization-interpreter</code> for inspection; <code>abc-calibration-designer</code> for inference.</li>
+        <li><strong>Read the relevant docs.</strong> Cite the section you used. If the docs and the user disagree, surface the conflict instead of silently choosing.</li>
+        <li><strong>Produce an artifact.</strong> A config, a module map, a run directory, a summary table, or a calibration plan. State where it was written.</li>
+        <li><strong>Check the invariants.</strong> Run the verification list at the end of this page before declaring success.</li>
+      </ol>
+
+      <h2 id="context">Context block</h2>
+      <p>
+        When starting a session, this block gives an agent the minimum orientation without loading
+        every file:
+      </p>
+      <pre><code>You are working with openABM, a documentation-first toolkit for tumor
+agent-based models.
+
+Layers:
+- skills/*/SKILL.md — procedural guidance, loaded by task phase
+- docs/*.md and docs/math/*.md — the model specification
+
+Rules of engagement:
+1. Restate the question, baseline, and outcome metric before running.
+2. Load only the skill that matches the current phase.
+3. Treat docs/ as the source of truth; cite the section used.
+4. Keep parameters, seeds, and outputs explicit and reproducible.
+5. Never invent biological mechanisms; label assumptions and deferrals.
+6. Separate raw outputs from derived metrics and plots.
+7. State when an interpretation is suggestive rather than definitive.
+
+Available skills:
+- tumor-abm-architect
+- tumor-abm-rule-designer
+- tumor-abm-experiment-designer
+- tumor-abm-parameter-sweeper
+- tumor-abm-visualizer
+- tumor-abm-gif-visualizer
+- tumor-abm-summary-analyzer
+- tumor-abm-visualization-interpreter
+- tumor-abm-abc-calibration-designer</code></pre>
+
+      <h2 id="prompts">Prompt templates</h2>
+      <h3>Design</h3>
+      <pre><code>Use tumor-abm-architect and tumor-abm-rule-designer.
+
+Question: &lt;one sentence&gt;
+Constraints: &lt;language, scale, storage, runtime&gt;
+Deliverables:
+1. a module map with file responsibilities
+2. a rule table covering death, division, mutation, migration
+3. the parameter object with defaults and ranges
+4. an explicit list of what is deferred</code></pre>
+
+      <h3>Run</h3>
+      <pre><code>Use tumor-abm-experiment-designer.
+
+Baseline config: &lt;path&gt;
+Factor to vary: &lt;parameter and values&gt;
+Seeds: &lt;list&gt;
+Stopping rule: &lt;max_steps / max_cells / extinction&gt;
+Deliverable: a run plan with expected run count, output layout,
+and the metrics that will be compared.</code></pre>
+
+      <h3>Inspect</h3>
+      <pre><code>Use tumor-abm-summary-analyzer and tumor-abm-visualization-interpreter.
+
+Run directories: &lt;paths&gt;
+Metrics: final living cells, largest clone fraction, clone count
+Deliverable:
+1. a comparison table
+2. three plots with captions naming the source run
+3. an interpretation that separates observation from inference
+4. a note on whether more seeds are needed</code></pre>
+
+      <h3>Calibrate</h3>
+      <pre><code>Use tumor-abm-abc-calibration-designer.
+
+Target: &lt;observed summary range&gt;
+Parameters: &lt;names&gt;
+Priors: &lt;ranges and justification&gt;
+Deliverable: candidate table columns, summary statistics,
+distance metric with weights, acceptance rule, and output layout.</code></pre>
+
+      <h2 id="guardrails">Guardrails</h2>
+      <div class="callout callout-warn">
+        <span class="callout-title">Do not</span>
+        <p>
+          Invent biological mechanisms, silently change the process order, drop seeds, compare runs
+          with different snapshot policies, or claim that a single visualization proves a mechanism.
+        </p>
+      </div>
+      <ul>
+        <li><strong>Reproducibility first.</strong> Every run needs a config, a seed, and a code version. Refuse to report a result without them.</li>
+        <li><strong>Explicit assumptions.</strong> When the docs are silent, choose a default, write it down, and mark it as an assumption.</li>
+        <li><strong>Storage and runtime awareness.</strong> Estimate both before launching a sweep; do not silently subsample spatial output and then compare spatial metrics.</li>
+        <li><strong>Raw versus derived.</strong> Keep raw CSVs; label plots and tables as derived.</li>
+        <li><strong>Cautious interpretation.</strong> Say “suggestive” when one seed or one view is involved.</li>
+        <li><strong>No code copying.</strong> Do not import third-party simulator code into this project; cite public work instead.</li>
+        <li><strong>Human override.</strong> When the user's intent conflicts with a skill, follow the user but explain the trade-off.</li>
+      </ul>
+
+      <h2 id="verify">Verification before you finish</h2>
+      <ul>
+        <li>☐ The question, baseline, and outcome metric are stated.</li>
+        <li>☐ The loaded skill(s) match the phase.</li>
+        <li>☐ Every parameter and seed is recorded.</li>
+        <li>☐ Invariants hold: one cell per site, valid lineage references, reproducible run.</li>
+        <li>☐ Outputs are in the documented layout; raw data is preserved.</li>
+        <li>☐ The summary table names its metrics and their source files.</li>
+        <li>☐ Interpretation is separated from observation.</li>
+        <li>☐ Deferred biology and limitations are listed.</li>
+      </ul>
+
+      <hr>
+      <p class="small muted">
+        Next: <a href="tutorial.html">the human tutorial</a> ·
+        <a href="references.html">references and acknowledgements</a> ·
+        <a href="https://github.com/jligm-hash/openABM">the repository</a>.
+      </p>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>openABM · open resources for agent-based models of tumor growth.</p>
+    <p>Licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a> · <a href="references.html">References</a> · <span data-year></span></p>
+  </div>
+</footer>
+</body>
+</html>

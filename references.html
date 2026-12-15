@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References &amp; acknowledgements — openABM</title>
+<meta name="description" content="Origins, private and public references, and acknowledgements for the openABM skills and design documents.">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="openABM home">
+      <svg viewBox="0 0 32 32" role="img" aria-hidden="true">
+        <circle cx="16" cy="16" r="3.2" fill="currentColor" opacity=".9"/>
+        <circle cx="8" cy="10" r="2.4" fill="var(--accent)"/>
+        <circle cx="24" cy="9" r="2.4" fill="var(--accent)"/>
+        <circle cx="6" cy="21" r="2.2" fill="var(--coral)"/>
+        <circle cx="25" cy="22" r="2.2" fill="var(--coral)"/>
+        <circle cx="16" cy="26" r="2" fill="var(--accent)"/>
+      </svg>
+      <span>open<strong>ABM</strong></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="tutorial.html">Tutorial</a>
+      <a href="agents.html">For AI agents</a>
+      <a href="references.html" aria-current="page">References</a>
+      <a class="nav-github" href="https://github.com/jligm-hash/openABM">GitHub ↗</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container doc-layout">
+    <nav class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#origin">Originating repository</a></li>
+        <li><a href="#public">Public references</a></li>
+        <li><a href="#standards">Standards</a></li>
+        <li><a href="#cite">How to cite</a></li>
+        <li><a href="#ack">Acknowledgements</a></li>
+        <li><a href="#license">License</a></li>
+      </ol>
+    </nav>
+
+    <article class="doc-content">
+      <h1>References &amp; acknowledgements</h1>
+      <p class="subtitle">
+        Where these materials come from, and the public work they stand on. We cite generously and
+        copy nothing.
+      </p>
+
+      <h2 id="origin">Originating repository (private)</h2>
+      <div class="card">
+        <span class="pill pill-coral">Source</span>
+        <h3><code>jligm-hash/agent-skills-for-ABM</code></h3>
+        <p>
+          The skills and design documents in openABM were adapted from the private
+          <code>agent-skills-for-ABM</code> repository maintained by the openABM authors. That
+          repository contains the original skill drafts, the reference simulator, and the working
+          design notes from which the public versions were distilled.
+        </p>
+        <p class="small muted">
+          Cited with gratitude. The repository is private, so no public link is provided. Only
+          material intended for public release was carried over; no simulator source code, run data,
+          or internal notes are included here.
+        </p>
+      </div>
+
+      <h2 id="public">Public references</h2>
+      <p>
+        The design is informed by open, publicly available work on spatial tumor simulation and
+        agent-based modelling. These projects are acknowledged with respect. Listing them does not
+        imply that their code is included, nor that their authors endorse openABM.
+      </p>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="pill">Direct conceptual reference</span>
+          <h3>SCIMET</h3>
+          <p>
+            Spatial Computational Inference of MEtastatic Timing — a public spatial tumor-evolution
+            and ABC framework. Its simulation phases and mutation-lineage idea informed the
+            specifications in <code>docs/</code>.
+          </p>
+          <a class="card-link" href="https://github.com/cancersysbio/SCIMET">github.com/cancersysbio/SCIMET ↗</a>
+        </article>
+        <article class="card">
+          <span class="pill">Related public work</span>
+          <h3>CancerSim</h3>
+          <p>
+            A Python package for stochastic 2D cancer simulation with mutation lineages. Useful as a
+            compact, readable reference for cell division and mutation bookkeeping.
+          </p>
+          <a class="card-link" href="https://github.com/mpievolbio-scicomp/cancer_sim">github.com/mpievolbio-scicomp/cancer_sim ↗</a>
+        </article>
+        <article class="card">
+          <span class="pill">Related public work</span>
+          <h3>SITH</h3>
+          <p>
+            A spatial model of intratumor heterogeneity with 3D visualization and synthetic sampling.
+            A well-known public example of lattice-based tumor growth and mutation.
+          </p>
+          <a class="card-link" href="https://github.com/phillipnicol/SITH">github.com/phillipnicol/SITH ↗</a>
+        </article>
+        <article class="card">
+          <span class="pill">Related public work</span>
+          <h3>SMITH</h3>
+          <p>
+            A fast stochastic simulator of subclone evolution within a solid tumor. Relevant for
+            large-population clone dynamics and performance-aware design.
+          </p>
+          <a class="card-link" href="https://github.com/ICCB-Cologne/SMITH">github.com/ICCB-Cologne/SMITH ↗</a>
+        </article>
+      </div>
+
+      <h2 id="standards">Standards and licenses</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Resource</th><th>Why it is cited</th><th>Link</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>ODD protocol</td>
+              <td>A standard way to describe agent-based models completely and readably.</td>
+              <td><a href="https://doi.org/10.18564/jasss.4259">doi:10.18564/jasss.4259</a></td>
+            </tr>
+            <tr>
+              <td>Apache License 2.0</td>
+              <td>The license under which openABM is released.</td>
+              <td><a href="https://www.apache.org/licenses/LICENSE-2.0">apache.org/licenses/LICENSE-2.0</a></td>
+            </tr>
+            <tr>
+              <td>SCIMET</td>
+              <td>Public reference for spatial tumor simulation and ABC.</td>
+              <td><a href="https://github.com/cancersysbio/SCIMET">GitHub</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-note">
+        <p>
+          If you reuse or adapt these documents, please keep this page and cite the public references
+          alongside openABM. Attribution is how public work stays public.
+        </p>
+      </div>
+
+      <h2 id="cite">How to cite</h2>
+      <p>Plain text:</p>
+      <pre><code>openABM contributors. (2026). openABM: Open agent skills and design
+documents for agent-based models of tumor growth (Version 1.0)
+[Computer software]. https://github.com/jligm-hash/openABM</code></pre>
+      <p>BibTeX:</p>
+      <pre><code>@software{openabm2026,
+  title   = {openABM: Open agent skills and design documents for
+             agent-based models of tumor growth},
+  author  = {{openABM contributors}},
+  year    = {2026},
+  version = {1.0},
+  url     = {https://github.com/jligm-hash/openABM},
+  license = {Apache-2.0}
+}</code></pre>
+      <p class="small muted">
+        Adjust the version and year to match the release you used.
+      </p>
+
+      <h2 id="ack">Acknowledgements</h2>
+      <p>
+        Thanks to the authors and maintainers of the public projects above for making their models,
+        code, and documentation openly available. Their work made it possible to write these
+        specifications with concrete, checkable references instead of abstractions.
+      </p>
+      <p>
+        Thanks also to the contributors of the private <code>agent-skills-for-ABM</code> repository,
+        whose drafts, simulator, and experiments shaped every skill in this collection.
+      </p>
+
+      <h2 id="license">License</h2>
+      <p>
+        openABM is released under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache
+        License 2.0</a>. You may use, adapt, and redistribute the material with attribution and the
+        license notice. The public projects listed on this page retain their own licenses; consult
+        each project before reusing its code.
+      </p>
+
+      <hr>
+      <p class="small muted">
+        Back to <a href="index.html">the overview</a> ·
+        <a href="tutorial.html">the tutorial</a> ·
+        <a href="agents.html">the agent guide</a>.
+      </p>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>openABM · open resources for agent-based models of tumor growth.</p>
+    <p>Licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a> · <a href="references.html">References</a> · <span data-year></span></p>
+  </div>
+</footer>
+</body>
+</html>

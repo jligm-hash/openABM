@@ -1,0 +1,52 @@
+{
+  "schema": "openabm.skills.v1",
+  "repository": "https://github.com/jligm-hash/openABM",
+  "docs": "https://github.com/jligm-hash/openABM/tree/main/docs",
+  "skills": [
+    {
+      "name": "tumor-abm-architect",
+      "description": "Design the structure of a tumor growth agent-based model, including simulation phases, modules, inputs, outputs, and extension points.",
+      "path": "skills/tumor-abm-architect/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-rule-designer",
+      "description": "Help define tumor-cell types, mutation behavior, spatial rules, and progression logic for an agent-based tumor model.",
+      "path": "skills/tumor-abm-rule-designer/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-experiment-designer",
+      "description": "Plan tumor ABM experiments, choose parameter ranges, define controls, and structure reproducible run batches.",
+      "path": "skills/tumor-abm-experiment-designer/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-parameter-sweeper",
+      "description": "Design efficient parameter sweeps for tumor ABM runs, including ranges, batching, seed strategy, and output organization.",
+      "path": "skills/tumor-abm-parameter-sweeper/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-visualizer",
+      "description": "Turn tumor ABM simulation outputs into growth curves, slice plots, 3D views, and user-facing exploration workflows.",
+      "path": "skills/tumor-abm-visualizer/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-gif-visualizer",
+      "description": "Generate animated GIF visualizations from tumor ABM simulation outputs, supporting 2D slice views, 3D rotating views, timelapse, composite, and slice animation modes with clone/phenotype/lesion coloring.",
+      "path": "skills/tumor-abm-gif-visualizer/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-summary-analyzer",
+      "description": "Define summary statistics and postprocessing views for tumor ABM runs so simulation batches can be compared efficiently.",
+      "path": "skills/tumor-abm-summary-analyzer/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-visualization-interpreter",
+      "description": "Interpret tumor ABM plots and spatial views by connecting observed patterns to growth, selection, crowding, and clone structure.",
+      "path": "skills/tumor-abm-visualization-interpreter/SKILL.md"
+    },
+    {
+      "name": "tumor-abm-abc-calibration-designer",
+      "description": "Plan ABC and calibration workflows for tumor ABM experiments, including priors, summary statistics, acceptance criteria, and reproducible batch organization.",
+      "path": "skills/tumor-abm-abc-calibration-designer/SKILL.md"
+    }
+  ]
+}

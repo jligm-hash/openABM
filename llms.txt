@@ -1,0 +1,55 @@
+# openABM
+
+> Open, reusable agent skills and implementation-agnostic design documents for building agent-based models (ABMs) of tumor growth and evolution. Documentation-first: no simulator binary or third-party code is bundled.
+
+This file is a compact map for AI agents and LLM tools. Canonical source: https://github.com/jligm-hash/openABM
+Documentation site: https://jligm-hash.github.io/openABM/
+
+## Site
+
+- [Overview](https://jligm-hash.github.io/openABM/): what the project is, skill catalog, quick start
+- [Tutorial](https://jligm-hash.github.io/openABM/tutorial.html): step-by-step path from question to calibrated model
+- [For AI agents](https://jligm-hash.github.io/openABM/agents.html): loading order, decision flow, guardrails
+- [References](https://jligm-hash.github.io/openABM/references.html): private origin repo, public references, citation
+
+## Skills
+
+Each skill is a folder containing SKILL.md with YAML front matter (name, description, allowed-tools).
+
+- [tumor-abm-architect](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-architect/SKILL.md): design simulation phases, modules, inputs, outputs, extension points
+- [tumor-abm-rule-designer](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-rule-designer/SKILL.md): cell types, mutation, spatial rules, progression logic
+- [tumor-abm-experiment-designer](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-experiment-designer/SKILL.md): baselines, controls, replicates, stopping rules
+- [tumor-abm-parameter-sweeper](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-parameter-sweeper/SKILL.md): efficient sweeps, batching, seed strategy
+- [tumor-abm-visualizer](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-visualizer/SKILL.md): growth curves, slices, 3D views
+- [tumor-abm-gif-visualizer](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-gif-visualizer/SKILL.md): animated GIFs of growth and clonal evolution
+- [tumor-abm-summary-analyzer](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-summary-analyzer/SKILL.md): summary statistics and run comparison
+- [tumor-abm-visualization-interpreter](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-visualization-interpreter/SKILL.md): connect patterns to mechanisms cautiously
+- [tumor-abm-abc-calibration-designer](https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-abc-calibration-designer/SKILL.md): priors, summaries, distance, acceptance
+
+Machine-readable index: https://github.com/jligm-hash/openABM/blob/main/skills/manifest.json
+
+## Design documents
+
+- [SIMULATION_LOOP.md](https://github.com/jligm-hash/openABM/blob/main/docs/SIMULATION_LOOP.md): discrete loop and process order
+- [PARAMETERS.md](https://github.com/jligm-hash/openABM/blob/main/docs/PARAMETERS.md): complete parameter set
+- [CELL_RULES.md](https://github.com/jligm-hash/openABM/blob/main/docs/CELL_RULES.md): per-cell state and behavior
+- [MUTATION_RULES.md](https://github.com/jligm-hash/openABM/blob/main/docs/MUTATION_RULES.md): driver/passenger mutation, clone inheritance
+- [MIGRATION_RULES.md](https://github.com/jligm-hash/openABM/blob/main/docs/MIGRATION_RULES.md): local movement, distant seeding
+- [TERMINATION_RULES.md](https://github.com/jligm-hash/openABM/blob/main/docs/TERMINATION_RULES.md): stopping conditions
+- [OUTPUTS_AND_VISUALIZATION.md](https://github.com/jligm-hash/openABM/blob/main/docs/OUTPUTS_AND_VISUALIZATION.md): output files and views
+- [Math notes](https://github.com/jligm-hash/openABM/tree/main/docs/math): cell behavior, mutation, migration, metastasis equations
+
+## Rules of engagement for agents
+
+1. Restate the question, baseline, and outcome metric before running anything.
+2. Load only the skill matching the current phase.
+3. Treat docs/ as the source of truth; cite the section used.
+4. Keep configs, seeds, and outputs explicit and reproducible.
+5. Never invent biological mechanisms; label assumptions and deferrals.
+6. Separate raw outputs from derived metrics and plots.
+7. State when an interpretation is suggestive rather than definitive.
+8. Do not copy third-party simulator code; cite public work instead.
+
+## License
+
+Apache-2.0. See https://github.com/jligm-hash/openABM/blob/main/LICENSE

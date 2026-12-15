@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openABM — open resources for tumor agent-based models</title>
+<meta name="description" content="Open agent skills and design documents for building agent-based models (ABMs) of tumor growth and evolution. For researchers and AI agents.">
+<meta property="og:title" content="openABM — open resources for tumor agent-based models">
+<meta property="og:description" content="Agent skills and implementation-agnostic design documents for tumor growth ABMs.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="openABM home">
+      <svg viewBox="0 0 32 32" role="img" aria-hidden="true">
+        <circle cx="16" cy="16" r="3.2" fill="currentColor" opacity=".9"/>
+        <circle cx="8" cy="10" r="2.4" fill="var(--accent)"/>
+        <circle cx="24" cy="9" r="2.4" fill="var(--accent)"/>
+        <circle cx="6" cy="21" r="2.2" fill="var(--coral)"/>
+        <circle cx="25" cy="22" r="2.2" fill="var(--coral)"/>
+        <circle cx="16" cy="26" r="2" fill="var(--accent)"/>
+        <circle cx="11" cy="17" r="1.6" fill="var(--accent)" opacity=".7"/>
+        <circle cx="21" cy="16" r="1.6" fill="var(--coral)" opacity=".7"/>
+      </svg>
+      <span>open<strong>ABM</strong></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="tutorial.html">Tutorial</a>
+      <a href="agents.html">For AI agents</a>
+      <a href="references.html">References</a>
+      <a class="nav-github" href="https://github.com/jligm-hash/openABM">GitHub ↗</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow"><span class="dot"></span> Agent skills · design docs · math notes</p>
+      <h1>Build tumor ABMs with a <span class="accent">clear, reusable</span> foundation.</h1>
+      <p class="lede">
+        openABM is a public, documentation-first toolkit for agent-based models of tumor growth
+        and evolution. It ships nine installable agent skills and a set of implementation-agnostic
+        specifications — written for researchers, students, developers, and the AI agents working with them.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="tutorial.html">Start the tutorial</a>
+        <a class="btn btn-ghost" href="agents.html">Guide for AI agents</a>
+        <a class="btn btn-ghost" href="#skills">Browse the skills</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="what">
+    <div class="container">
+      <div class="section-head">
+        <h2>What this repository gives you</h2>
+        <p>
+          Two complementary layers: procedural knowledge an agent can load, and precise specifications
+          a human can implement. Neither layer assumes a particular language or simulator.
+        </p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">◇</span>
+          <h3>Nine agent skills</h3>
+          <p>Self-contained <code>SKILL.md</code> files that guide an agent through architecture, rules, experiments, sweeps, visualization, analysis, and calibration.</p>
+          <a class="card-link" href="#skills">See the catalog →</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">▤</span>
+          <h3>Seven design documents</h3>
+          <p>Formal specs for the simulation loop, parameters, cell rules, mutation, migration, termination, and outputs.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/tree/main/docs">Open <code>docs/</code> ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">ƒ</span>
+          <h3>Four math notes</h3>
+          <p>Equation-level descriptions of cell behavior, mutation, migration, and metastasis that stay implementation-agnostic.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/tree/main/docs/math">Read the math ↗</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="container">
+      <div class="section-head">
+        <h2>The skill catalog</h2>
+        <p>
+          Each folder under <code>skills/</code> is one installable skill. Copy it into your agent's
+          skills directory and keep <code>SKILL.md</code> inside the folder.
+        </p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-architect</span>
+          <h3>Design the model structure</h3>
+          <p>Simulation phases, module boundaries, inputs, outputs, and extension points — from a one-file draft to a modular engine.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-architect/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-rule-designer</span>
+          <h3>Define biological rules</h3>
+          <p>Cell types, state fields, division and death, driver/passenger mutation, clone inheritance, and stopping conditions.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-rule-designer/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-experiment-designer</span>
+          <h3>Plan an experiment</h3>
+          <p>Turn a question into a runnable plan with a baseline, controls, replicates, metrics, and a stopping rule.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-experiment-designer/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-parameter-sweeper</span>
+          <h3>Design efficient sweeps</h3>
+          <p>Choose ranges, values, seeds, batching, and output layout without creating combinatorial noise.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-parameter-sweeper/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-visualizer</span>
+          <h3>Turn outputs into views</h3>
+          <p>Growth curves, phenotype composition, clone fractions, 2D slices, 3D scatter, and exportable summary tables.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-visualizer/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-gif-visualizer</span>
+          <h3>Animate growth and evolution</h3>
+          <p>2D slices, rotating 3D views, timelapse, composites, and cross-section animations colored by clone, phenotype, lesion, or driver count.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-gif-visualizer/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-summary-analyzer</span>
+          <h3>Compare runs at a glance</h3>
+          <p>Compact summary statistics, per-run tables, replicate variability, and storage-aware postprocessing.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-summary-analyzer/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-visualization-interpreter</span>
+          <h3>Read the patterns</h3>
+          <p>Connect spatial and growth patterns to selection, crowding, boundary effects, and clone structure — without overclaiming.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-visualization-interpreter/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="skill-name">tumor-abm-abc-calibration-designer</span>
+          <h3>Move from exploration to inference</h3>
+          <p>Priors, candidate tables, summary statistics, distance metrics, acceptance rules, and reproducible batch layout.</p>
+          <a class="card-link" href="https://github.com/jligm-hash/openABM/blob/main/skills/tumor-abm-abc-calibration-designer/SKILL.md">Open skill ↗</a>
+        </article>
+        <article class="card skill-card">
+          <span class="card-icon" aria-hidden="true">+</span>
+          <h3>Install all skills</h3>
+          <p>Copy any folder from <code>skills/</code> into <code>.claude/skills/</code> (or your agent's skills directory). The skills are independent and composable.</p>
+          <a class="card-link" href="tutorial.html#install">Installation steps →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quickstart">
+    <div class="container">
+      <div class="section-head">
+        <h2>Quick start</h2>
+        <p>Clone the repository, then copy the skills you need.</p>
+      </div>
+      <pre><code>git clone https://github.com/jligm-hash/openABM.git
+cd openABM
+
+# Install one skill into a project
+mkdir -p /path/to/your-project/.claude/skills
+cp -R skills/tumor-abm-architect /path/to/your-project/.claude/skills/</code></pre>
+      <div class="callout callout-tip">
+        <span class="callout-title">Reading order</span>
+        <p>
+          Start with <a href="https://github.com/jligm-hash/openABM/blob/main/docs/SIMULATION_LOOP.md">SIMULATION_LOOP.md</a>
+          and <a href="https://github.com/jligm-hash/openABM/blob/main/docs/PARAMETERS.md">PARAMETERS.md</a>,
+          then load <code>tumor-abm-architect</code> and <code>tumor-abm-rule-designer</code>.
+          The <a href="tutorial.html">tutorial</a> walks through the full sequence.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="audiences">
+    <div class="container">
+      <div class="section-head">
+        <h2>Built for two readers</h2>
+        <p>The same repository is designed to be useful whether a person or an agent is doing the work.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="pill">For people</span>
+          <h3>A clear path from question to model</h3>
+          <p>Read the specification, follow the tutorial, and use the skills as checklists. Every step names the artifact you should end up with.</p>
+          <a class="card-link" href="tutorial.html">Open the tutorial →</a>
+        </article>
+        <article class="card">
+          <span class="pill pill-coral">For agents</span>
+          <h3>Procedural knowledge, explicit guardrails</h3>
+          <p>Load skills on demand, follow a documented decision flow, and check your work against the same invariants the human reader uses.</p>
+          <a class="card-link" href="agents.html">Open the agent guide →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="container">
+      <div class="section-head">
+        <h2>Scope and honesty</h2>
+      </div>
+      <div class="callout callout-note">
+        <p>
+          This repository is <strong>documentation-first</strong>. It publishes reusable skills and
+          model specifications, not a bundled simulator binary or package. The design is informed by
+          public work such as <a href="https://github.com/cancersysbio/SCIMET">SCIMET</a>; no third-party
+          source code is copied or bundled. See <a href="references.html">References &amp; acknowledgements</a>
+          for the full list, including the private repository these materials were adapted from.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>openABM · open resources for agent-based models of tumor growth.</p>
+    <p>Licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a> · <a href="references.html">References</a> · <span data-year></span></p>
+  </div>
+</footer>
+</body>
+</html>

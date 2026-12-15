@@ -15,8 +15,13 @@ The goal is to give researchers, students, and developers a clear, modular start
 openABM/
 ├── README.md
 ├── LICENSE                     # Apache License 2.0
+├── index.html, tutorial.html,  # GitHub Pages documentation site
+│   agents.html, references.html
+├── assets/                     # Site CSS and JS
+├── llms.txt                    # Compact map for AI agents
 ├── skills/                     # Distributable agent skills
 │   ├── README.md
+│   ├── manifest.json           # Machine-readable skill index
 │   └── tumor-abm-*/
 │       └── SKILL.md
 └── docs/                       # Core model design documents
@@ -35,6 +40,28 @@ openABM/
         ├── MIGRATION_MATH.md
         └── METASTASIS_MATH.md
 ```
+
+## Documentation site
+
+A static documentation site is included at the repository root and is designed to be served with GitHub Pages from the `main` branch / root:
+
+- [`index.html`](index.html) — overview, skill catalog, quick start
+- [`tutorial.html`](tutorial.html) — step-by-step tutorial from question to calibrated model
+- [`agents.html`](agents.html) — guide for AI agents (loading order, decision flow, guardrails)
+- [`references.html`](references.html) — private origin repository, public references, citation
+
+It has no build step and no external dependencies (plain HTML, CSS, and a small JS file).
+
+**Preview locally:**
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000/
+```
+
+**Deploy later:** in GitHub, open **Settings → Pages**, set **Source** to *Deploy from a branch*, choose branch `main` and folder `/ (root)`, then save. The `.nojekyll` file is already present so files are served as-is.
+
+For agents, [`llms.txt`](llms.txt) provides a compact index of the site, skills, and documents.
 
 ## Skills
 

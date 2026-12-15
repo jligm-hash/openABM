@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial — openABM</title>
+<meta name="description" content="A step-by-step tutorial for building and studying a tumor agent-based model with the openABM skills and design documents.">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="openABM home">
+      <svg viewBox="0 0 32 32" role="img" aria-hidden="true">
+        <circle cx="16" cy="16" r="3.2" fill="currentColor" opacity=".9"/>
+        <circle cx="8" cy="10" r="2.4" fill="var(--accent)"/>
+        <circle cx="24" cy="9" r="2.4" fill="var(--accent)"/>
+        <circle cx="6" cy="21" r="2.2" fill="var(--coral)"/>
+        <circle cx="25" cy="22" r="2.2" fill="var(--coral)"/>
+        <circle cx="16" cy="26" r="2" fill="var(--accent)"/>
+      </svg>
+      <span>open<strong>ABM</strong></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="tutorial.html" aria-current="page">Tutorial</a>
+      <a href="agents.html">For AI agents</a>
+      <a href="references.html">References</a>
+      <a class="nav-github" href="https://github.com/jligm-hash/openABM">GitHub ↗</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container doc-layout">
+    <nav class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#outcome">What you will build</a></li>
+        <li><a href="#install">0 · Install</a></li>
+        <li><a href="#model">1 · Understand the model</a></li>
+        <li><a href="#question">2 · Choose a question</a></li>
+        <li><a href="#architect">3 · Design the architecture</a></li>
+        <li><a href="#rules">4 · Define the rules</a></li>
+        <li><a href="#implement">5 · Implement a minimal engine</a></li>
+        <li><a href="#baseline">6 · Run a baseline</a></li>
+        <li><a href="#visualize">7 · Visualize</a></li>
+        <li><a href="#summarize">8 · Summarize and compare</a></li>
+        <li><a href="#sweep">9 · Sweep parameters</a></li>
+        <li><a href="#calibrate">10 · Calibrate with ABC</a></li>
+        <li><a href="#report">11 · Report and reproduce</a></li>
+        <li><a href="#checklist">Final checklist</a></li>
+      </ol>
+    </nav>
+
+    <article class="doc-content">
+      <h1>Tutorial: from a question to a tumor ABM</h1>
+      <p class="subtitle">
+        A guided path through the openABM skills and specifications. You can follow it as a human,
+        or paste the steps into an AI agent and let the agent execute them with you.
+      </p>
+      <div class="meta-row">
+        <span class="pill">~30–45 min</span>
+        <span class="pill">Beginner friendly</span>
+        <span class="pill">Language-agnostic</span>
+        <span class="pill pill-coral">Agent-ready</span>
+      </div>
+
+      <h2 id="outcome">What you will build</h2>
+      <p>
+        By the end you will have a small but complete tumor growth ABM workflow:
+      </p>
+      <ul>
+        <li>a documented model design and parameter set;</li>
+        <li>a minimal executable engine with death, division, mutation, and migration;</li>
+        <li>a baseline run with growth curves and spatial snapshots;</li>
+        <li>a summary table that lets you compare runs;</li>
+        <li>a small parameter sweep; and</li>
+        <li>a calibration plan you can scale up later.</li>
+      </ul>
+      <p>
+        The tutorial deliberately stops short of a production simulator. The point is to make every
+        assumption explicit, so that scaling up does not silently change the model.
+      </p>
+
+      <h2 id="install">0 · Install the skills</h2>
+      <p>
+        Clone the repository and copy the skill folders you want into your project. For Claude Code,
+        the skills directory is <code>.claude/skills/</code>; other agents use an equivalent location.
+      </p>
+      <pre><code>git clone https://github.com/jligm-hash/openABM.git
+cd openABM
+
+# Install every skill into a project
+mkdir -p /path/to/your-project/.claude/skills
+cp -R skills/tumor-abm-* /path/to/your-project/.claude/skills/</code></pre>
+      <p>
+        Each skill is a single <code>SKILL.md</code> file with YAML front matter. The
+        <code>description</code> field controls when an agent loads it, so keep it specific when you
+        adapt a skill. A machine-readable index is available in
+        <a href="https://github.com/jligm-hash/openABM/blob/main/skills/manifest.json">skills/manifest.json</a>.
+      </p>
+      <div class="callout callout-tip">
+        <span class="callout-title">If you are an AI agent</span>
+        <p>
+          Read <a href="agents.html">the agent guide</a> first. It defines the loading order,
+          the decision flow, and the guardrails that this tutorial assumes.
+        </p>
+      </div>
+
+      <h2 id="model">1 · Understand the model</h2>
+      <p>
+        The reference model is a sparse 3D lattice of tumor cells. Each step processes living cells
+        in a randomized order and applies four processes:
+      </p>
+      <ol class="flow">
+        <li><strong>Death</strong> — a cell dies with probability <code>p_death</code> and leaves occupancy.</li>
+        <li><strong>Birth / division</strong> — a surviving cell divides with probability <code>p_birth</code>, modified by phenotype, into an empty neighbor.</li>
+        <li><strong>Mutation</strong> — a successful division may add passenger mutations (Poisson) and, with probability <code>p_driver</code>, a driver mutation that can found a new clone.</li>
+        <li><strong>Migration</strong> — with probability <code>p_migrate</code>, the surviving parent moves to an empty neighbor.</li>
+      </ol>
+      <p>
+        Read the full specification before writing code:
+      </p>
+      <ul>
+        <li><a href="https://github.com/jligm-hash/openABM/blob/main/docs/SIMULATION_LOOP.md">SIMULATION_LOOP.md</a> — the step function and process order</li>
+        <li><a href="https://github.com/jligm-hash/openABM/blob/main/docs/PARAMETERS.md">PARAMETERS.md</a> — the complete parameter set</li>
+        <li><a href="https://github.com/jligm-hash/openABM/blob/main/docs/CELL_RULES.md">CELL_RULES.md</a> — per-cell state and behavior</li>
+      </ul>
+      <div class="callout callout-note">
+        <span class="callout-title">Why this order?</span>
+        <p>
+          Death first prevents a dead cell from dividing. Division before migration keeps lineage
+          creation separate from movement. The order is a design choice, not a biological law —
+          write it down and keep it fixed across runs.
+        </p>
+      </div>
+
+      <h2 id="question">2 · Choose a question</h2>
+      <p>
+        An ABM is only useful when it answers a question. Start with one sentence that names the
+        comparison you care about. Good first questions are narrow:
+      </p>
+      <ul>
+        <li>Does a small fitness advantage produce visible clonal dominance within the run horizon?</li>
+        <li>How does migration probability change tumor shape at fixed size?</li>
+        <li>Does rare distant seeding change the lesion count distribution?</li>
+      </ul>
+      <p>
+        Write the question, the baseline, and the outcome metric before touching parameters. This
+        becomes the top of your experiment record.
+      </p>
+      <pre><code>Question:    Does selection_coefficient change top-clone dominance?
+Baseline:    neutral, p_birth=0.20, p_death=0.05, p_driver=0.01, seed=42
+Variants:    selection_coefficient in {0.0, 0.1, 0.3}
+Outcome:     largest-clone fraction at max_cells
+Replicates:  5 seeds per variant</code></pre>
+
+      <h2 id="architect">3 · Design the architecture</h2>
+      <p>
+        Load the <code>tumor-abm-architect</code> skill. Its job is to keep model, space, engine,
+        analysis, and UI separate before any code exists.
+      </p>
+      <pre><code>Use the tumor-abm-architect skill.
+
+Goal: plan a minimal Python tumor growth ABM.
+Constraints:
+- sparse 3D lattice, one cell per site
+- death -> birth -> mutation -> migration per step
+- reproducible from a single config object
+- outputs: growth_curve.csv and spatial_snapshot_step_N.csv
+Deliverable: a module map with file responsibilities and the public
+functions for one simulation step.</code></pre>
+      <p>A useful first module map:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Module</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><code>config</code></td><td>Parameter object, validation, defaults</td></tr>
+            <tr><td><code>space</code></td><td>Occupancy map, neighborhoods, empty-neighbor queries</td></tr>
+            <tr><td><code>engine</code></td><td>Step loop, cell processes, termination</td></tr>
+            <tr><td><code>lineage</code></td><td>Clone registry, mutation registry, lesion registry</td></tr>
+            <tr><td><code>outputs</code></td><td>CSV writers, snapshot policy</td></tr>
+            <tr><td><code>analysis</code></td><td>Summary statistics and comparisons</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="rules">4 · Define the rules</h2>
+      <p>
+        Load <code>tumor-abm-rule-designer</code>. Fill in every item in its checklist, even if the
+        answer is “not in version 1”. The goal is to remove ambiguity before implementation.
+      </p>
+      <pre><code>Use the tumor-abm-rule-designer skill.
+
+Model: 3D lattice tumor with neutral and advantaged phenotypes.
+Define:
+- cell state fields
+- death and division probabilities
+- driver and passenger mutation logic
+- clone and lesion inheritance
+- migration and daughter placement
+- termination conditions
+Mark anything deferred to a later version explicitly.</code></pre>
+      <p>
+        Record the decisions in a short design note next to the code. Future you — and any agent
+        reading the repo — will need them.
+      </p>
+
+      <h2 id="implement">5 · Implement a minimal engine</h2>
+      <p>
+        Keep the first implementation small. The sketch below is language-agnostic pseudocode; it is
+        intentionally incomplete so you can fill in the parts your project needs.
+      </p>
+      <pre><code>def run(config):
+    rng = Random(config.seed)
+    space = SparseLattice()
+    clones = CloneRegistry()
+    lesions = LesionRegistry()
+    cells = [founding_cell()]
+
+    for step in range(config.max_steps):
+        for cell in rng.shuffle(cells):
+            if rng.random() &lt; config.p_death:
+                space.remove(cell)
+                continue
+            if rng.random() &lt; birth_probability(cell, config):
+                target = space.empty_neighbor(cell.position, config.neighborhood)
+                if target is not None:
+                    daughter = cell.divide(target)
+                    mutate(daughter, clones, config, rng)
+                    cells.append(daughter)
+
+        for cell in cells:
+            if rng.random() &lt; config.p_migrate:
+                target = space.empty_neighbor(cell.position, config.neighborhood)
+                if target is not None:
+                    space.move(cell, target)
+
+        if config.snapshot_interval and step % config.snapshot_interval == 0:
+            write_snapshot(step, cells)
+
+        if terminated(cells, step, config):
+            break</code></pre>
+      <div class="callout callout-warn">
+        <span class="callout-title">Keep these invariants</span>
+        <p>
+          One living cell per coordinate · dead cells leave occupancy · every clone and lesion
+          reference stays valid · every run is reproducible from its config and seed. Test these
+          before adding biology.
+        </p>
+      </div>
+      <p>
+        For the exact mutation and migration semantics, use
+        <a href="https://github.com/jligm-hash/openABM/blob/main/docs/MUTATION_RULES.md">MUTATION_RULES.md</a>
+        and <a href="https://github.com/jligm-hash/openABM/blob/main/docs/MIGRATION_RULES.md">MIGRATION_RULES.md</a>,
+        with the equations in <a href="https://github.com/jligm-hash/openABM/tree/main/docs/math">docs/math/</a>.
+      </p>
+
+      <h2 id="baseline">6 · Run a baseline</h2>
+      <p>
+        Run one configuration with a fixed seed. Save the config next to the outputs. A baseline is
+        not interesting on its own; its job is to be the reference every later comparison points to.
+      </p>
+      <pre><code>python -m your_model.cli run \
+  --config configs/baseline.json \
+  --seed 42 \
+  --out outputs/baseline_seed42</code></pre>
+      <p>
+        Use <code>tumor-abm-experiment-designer</code> if you have not yet defined controls,
+        replicates, or the stopping rule.
+      </p>
+
+      <h2 id="visualize">7 · Visualize</h2>
+      <p>
+        Load <code>tumor-abm-visualizer</code> for static views and
+        <code>tumor-abm-gif-visualizer</code> when motion matters. Start with three plots:
+      </p>
+      <ul>
+        <li>living cell count vs step;</li>
+        <li>neutral vs advantaged counts vs step;</li>
+        <li>clone count vs step.</li>
+      </ul>
+      <p>
+        Then inspect one spatial snapshot. Color by clone for structure, by phenotype for selection,
+        and by lesion for metastasis. Always keep the raw CSV; a plot is a derived view, not the data.
+      </p>
+      <div class="callout callout-tip">
+        <span class="callout-title">Interpretation</span>
+        <p>
+          Load <code>tumor-abm-visualization-interpreter</code> before concluding anything from a
+          single image. It separates what is shown from what is inferred and flags when more seeds
+          are needed.
+        </p>
+      </div>
+
+      <h2 id="summarize">8 · Summarize and compare</h2>
+      <p>
+        Load <code>tumor-abm-summary-analyzer</code>. Pick a small set of metrics that are comparable
+        across runs:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>Source</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td>Final living cells</td><td><code>growth_curve.csv</code></td><td>Overall growth</td></tr>
+            <tr><td>Time to termination</td><td><code>growth_curve.csv</code></td><td>Growth speed</td></tr>
+            <tr><td>Largest clone fraction</td><td><code>clone_table.csv</code></td><td>Dominance</td></tr>
+            <tr><td>Clone count</td><td><code>growth_curve.csv</code></td><td>Diversity</td></tr>
+            <tr><td>Lesion count</td><td><code>lesion_table.csv</code></td><td>Metastatic burden</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Build one row per run with config, seed, and metrics. Replicate variability belongs in the
+        table, not only in a plot.
+      </p>
+
+      <h2 id="sweep">9 · Sweep parameters</h2>
+      <p>
+        Load <code>tumor-abm-parameter-sweeper</code>. Prefer a one-dimensional sweep over a full
+        grid, and keep seeds separate from parameter values.
+      </p>
+      <pre><code>parameter: selection_coefficient
+values:    [0.0, 0.1, 0.3]
+seeds:     [1, 2, 3, 4, 5]
+layout:    outputs/sweep_selection/sel{value}_seed{seed}/
+compare:   largest_clone_fraction, final_living_cells
+budget:    15 runs; estimate runtime and storage before launching</code></pre>
+      <p>
+        If the sweep is too large, reduce values or seeds — do not silently reduce snapshots and
+        then compare spatial metrics.
+      </p>
+
+      <h2 id="calibrate">10 · Calibrate with ABC</h2>
+      <p>
+        When you have a target (for example, an observed clone-diversity range), load
+        <code>tumor-abm-abc-calibration-designer</code>. It turns the question into a candidate
+        table, summary statistics, a distance, and an acceptance rule.
+      </p>
+      <pre><code>target:        final clone count in [4, 8]
+parameters:    p_birth, p_driver, selection_coefficient
+priors:        narrow ranges justified by the baseline
+summaries:     final clone count, largest clone fraction, final living cells
+distance:      normalized absolute difference, explicit weights
+accept:        top-k candidates, retain rejected rows for review
+layout:        outputs/abc_run_&lt;date&gt;/candidate_&lt;id&gt;/seed_&lt;n&gt;/</code></pre>
+      <p>
+        Run a small candidate set first. Only expand after the summaries are interpretable and the
+        accepted runs behave sensibly in the visualizer.
+      </p>
+
+      <h2 id="report">11 · Report and reproduce</h2>
+      <p>
+        A run is reproducible when someone else can recover the config, the seed, the code version,
+        and the outputs. Write a short report with:
+      </p>
+      <ul>
+        <li>the question and the baseline;</li>
+        <li>the parameter table and seed policy;</li>
+        <li>the metrics and how they were computed;</li>
+        <li>the figures, each with the run it came from;</li>
+        <li>the limitations and what was deliberately simplified.</li>
+      </ul>
+      <p>
+        Keep raw outputs with the report. Derived tables and plots should be regenerable.
+      </p>
+
+      <h2 id="checklist">Final checklist</h2>
+      <ul>
+        <li>☐ The simulation loop and process order are written down.</li>
+        <li>☐ Every parameter has a value, a default, and a justified range.</li>
+        <li>☐ Seeds are explicit and stored with the outputs.</li>
+        <li>☐ Invariants are tested (occupancy, lineage references, reproducibility).</li>
+        <li>☐ Summary metrics are defined before comparing runs.</li>
+        <li>☐ Spatial export policy is storage-aware.</li>
+        <li>☐ Interpretations separate observation from inference.</li>
+        <li>☐ Deferred biology is listed explicitly.</li>
+      </ul>
+
+      <hr>
+      <p class="small muted">
+        Next: <a href="agents.html">the guide for AI agents</a> ·
+        <a href="references.html">references and acknowledgements</a> ·
+        <a href="https://github.com/jligm-hash/openABM">the repository</a>.
+      </p>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>openABM · open resources for agent-based models of tumor growth.</p>
+    <p>Licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a> · <a href="references.html">References</a> · <span data-year></span></p>
+  </div>
+</footer>
+</body>
+</html>
