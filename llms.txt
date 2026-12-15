@@ -50,6 +50,13 @@ Machine-readable index: https://github.com/jligm-hash/openABM/blob/main/skills/m
 7. State when an interpretation is suggestive rather than definitive.
 8. Do not copy third-party simulator code; cite public work instead.
 
+## Contributing and history
+
+- [CONTRIBUTING.md](https://github.com/jligm-hash/openABM/blob/main/CONTRIBUTING.md): how to report issues, add skills, edit docs, and open pull requests
+- [CODE_OF_CONDUCT.md](https://github.com/jligm-hash/openABM/blob/main/CODE_OF_CONDUCT.md): community expectations
+- [README — History](https://github.com/jligm-hash/openABM#history): 2023-2024 model foundations; 2025-2026 agentic workflows and public documentation
+- [README — References and acknowledgements](https://github.com/jligm-hash/openABM#references-and-acknowledgements): private origin repo, public references, GPT model assistance
+
 ## License
 
 Apache-2.0. See https://github.com/jligm-hash/openABM/blob/main/LICENSE

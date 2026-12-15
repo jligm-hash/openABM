@@ -14,6 +14,8 @@ The goal is to give researchers, students, and developers a clear, modular start
 ```text
 openABM/
 ├── README.md
+├── CONTRIBUTING.md             # How to contribute
+├── CODE_OF_CONDUCT.md          # Community expectations
 ├── LICENSE                     # Apache License 2.0
 ├── index.html, tutorial.html,  # GitHub Pages documentation site
 │   agents.html, references.html
@@ -116,13 +118,97 @@ Start with [`docs/README.md`](docs/README.md) for reading order and scope.
 4. Use `tumor-abm-visualizer`, `tumor-abm-gif-visualizer`, and `tumor-abm-summary-analyzer` to inspect results.
 5. Use `tumor-abm-abc-calibration-designer` when moving from exploration to calibration.
 
+## For AI agents
+
+The repository is designed to be loaded and used by AI coding agents as well as by people.
+
+- **[`agents.html`](agents.html)** — decision flow, loading order, prompt templates, guardrails, verification checklist.
+- **[`llms.txt`](llms.txt)** — compact, machine-readable map of the site, skills, and documents.
+- **[`skills/manifest.json`](skills/manifest.json)** — structured index of skill names, descriptions, and paths.
+- **[`tutorial.html`](tutorial.html)** — step-by-step tutorial that an agent can execute with a user.
+
+Recommended agent loop:
+
+1. Restate the question, baseline, and outcome metric.
+2. Load only the skill matching the current phase.
+3. Treat `docs/` as the source of truth and cite the section used.
+4. Keep configs, seeds, and outputs explicit and reproducible.
+5. Separate what is shown from what is inferred.
+
+Agents should not copy third-party simulator code or invent biological mechanisms. See the full guardrails in [`agents.html`](agents.html#guardrails).
+
+## History
+
+openABM is the public continuation of a longer line of work on spatial tumor agent-based modeling.
+
+- **2023–2024 — Model foundations.** Work began on the core simulation design: the discrete update loop, cell state, division/death, mutation and selection, migration, and the output schema. The rules were iterated against prototype simulations and informed by public spatial tumor models, especially [SCIMET](https://github.com/cancersysbio/SCIMET).
+- **2025–2026 — Agentic workflows and public documentation.** The model rules and analysis patterns were turned into reusable agent skills for AI-assisted model construction, experimentation, visualization, and calibration. The skills, implementation-agnostic specifications, math notes, tutorial, GitHub Pages site, and agent indexes were consolidated for public release.
+
+Earlier drafts, the reference simulator, and experimental notes live in the private `jligm-hash/agent-skills-for-ABM` repository (cited below). openABM publishes the reusable skills and specifications from that work.
+
 ## Scope and status
 
 This repository is intentionally documentation-first: it publishes the reusable skills and model specifications, not a bundled simulation binary or package. The documents describe a reference design that you can implement in Python, C++, or another stack.
 
 ## Contributing
 
-Issues and pull requests are welcome. When adding a skill, keep it self-contained, name the folder after the skill, and include a `SKILL.md` with `name` and `description` front matter.
+This project is intended to be a shared, open resource. Contributions of all sizes are welcome — from fixing a typo to adding a new skill or example.
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide. In short:
+
+1. Open an issue describing the problem or idea before a large change.
+2. Fork the repository and create a focused branch.
+3. Make the change and update any affected index (`skills/README.md`, `skills/manifest.json`, site pages, or docs).
+4. Open a pull request using the checklist in `CONTRIBUTING.md`.
+
+Ways to contribute:
+
+- report gaps, unclear rules, or broken links;
+- improve the design documents or math notes;
+- add or refine an agent skill;
+- add an example workflow or tutorial section;
+- improve the GitHub Pages site and its accessibility;
+- review pull requests from other contributors.
+
+All participants are expected to follow the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+
+## References and acknowledgements
+
+### Originating repository (private)
+
+The skills and design documents here were adapted from the private `jligm-hash/agent-skills-for-ABM` repository maintained by the openABM authors. It contains the original skill drafts, the reference simulator, and working design notes. It is cited with gratitude; because it is private, no public link is provided. No simulator source code, run data, or internal notes from that repository are included here.
+
+### Public references
+
+The design is informed by open, publicly available work. These projects are acknowledged with respect; listing them does not imply that their code is included or that their authors endorse openABM.
+
+- [SCIMET](https://github.com/cancersysbio/SCIMET) — spatial tumor-evolution and ABC framework; direct conceptual reference for simulation phases and mutation-lineage records.
+- [CancerSim](https://github.com/mpievolbio-scicomp/cancer_sim) — Python package for stochastic cancer simulation.
+- [SITH](https://github.com/phillipnicol/SITH) — spatial model of intratumor heterogeneity.
+- [SMITH](https://github.com/ICCB-Cologne/SMITH) — stochastic simulator of subclone evolution.
+- [ODD protocol](https://doi.org/10.18564/jasss.4259) — standard for describing agent-based models (Grimm et al., JASSS).
+- [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) — license of this project.
+
+### AI assistance
+
+Generative pre-trained transformer (GPT) models from OpenAI were used as assistants for drafting, editing, code examples, and documentation review during the preparation of this repository. All content was reviewed and curated by the authors, who remain responsible for its accuracy. We gratefully acknowledge their help.
+
+See [`references.html`](references.html) for the web version of these references.
+
+## Citation
+
+If you use openABM in your work, please cite the repository and the public references above.
+
+```bibtex
+@software{openabm2026,
+  title   = {openABM: Open agent skills and design documents for agent-based models of tumor growth},
+  author  = {{openABM contributors}},
+  year    = {2026},
+  version = {1.0},
+  url     = {https://github.com/jligm-hash/openABM},
+  license = {Apache-2.0}
+}
+```
 
 ## License
 
