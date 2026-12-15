@@ -8,6 +8,7 @@ Documentation site: https://jligm-hash.github.io/openABM/
 ## Site
 
 - [Overview](https://jligm-hash.github.io/openABM/): what the project is, skill catalog, quick start
+- [Demo](https://jligm-hash.github.io/openABM/#demo): lineage- and mutation-colored growth GIFs
 - [Tutorial](https://jligm-hash.github.io/openABM/tutorial.html): step-by-step path from question to calibrated model
 - [For AI agents](https://jligm-hash.github.io/openABM/agents.html): loading order, decision flow, guardrails
 - [References](https://jligm-hash.github.io/openABM/references.html): private origin repo, public references, citation
